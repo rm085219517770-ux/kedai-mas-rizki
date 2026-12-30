@@ -5,6 +5,7 @@
   const SITE_NAME = 'kedaimasrizki.co.id';
   const STORE_ADDRESS = 'Perumahan Shappire Karangwangkal, Blok Zamrud C12';
   const STORAGE_KEY = 'kmr_cart_v1';
+  const CUSTOMER_STORAGE_KEY = 'kmr_customer_v1';
 
   const CATEGORIES = [
     { key: 'Semua', label: 'Semua Menu', desc: '' },
@@ -135,6 +136,8 @@
     waOrderLink: document.getElementById('waOrderLink'),
     checkoutForm: document.getElementById('checkoutForm'),
     custName: document.getElementById('custName'),
+    custKos: document.getElementById('custKos'),
+    custPhone: document.getElementById('custPhone'),
     deliveryAreaGroup: document.getElementById('deliveryAreaGroup'),
     deliveryArea: document.getElementById('deliveryArea'),
     addressGroup: document.getElementById('addressGroup'),
@@ -410,9 +413,40 @@
     els.addressGroup.hidden = !isDelivery;
   }
 
+  let detailsTouched = false;
+
+  function loadCustomer() {
+    try {
+      const raw = localStorage.getItem(CUSTOMER_STORAGE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (data && typeof data === 'object') {
+        if (typeof data.name === 'string') els.custName.value = data.name;
+        if (typeof data.kos === 'string') els.custKos.value = data.kos;
+        if (typeof data.phone === 'string') els.custPhone.value = data.phone;
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+  }
+
+  function saveCustomer() {
+    try {
+      localStorage.setItem(CUSTOMER_STORAGE_KEY, JSON.stringify({
+        name: els.custName.value.trim(),
+        kos: els.custKos.value.trim(),
+        phone: els.custPhone.value.trim(),
+      }));
+    } catch {
+      // Ignore storage write errors
+    }
+  }
+
   function buildOrderMessage() {
     const { totalQty, totalPrice } = getCartTotals();
     const name = els.custName.value.trim();
+    const kos = els.custKos.value.trim();
+    const phone = els.custPhone.value.trim();
     const method = getSelectedMethod();
     const area = els.deliveryArea.value;
     const address = els.custAddress.value.trim();
@@ -431,8 +465,12 @@
       `Total Menu: ${formatRupiah(totalPrice)}`,
     ];
 
+    if (name || kos || phone) lines.push('');
     if (name) lines.push(`Nama: ${name}`);
-    if (name || address || notes) {
+    if (kos) lines.push(`Nama Kos: ${kos}`);
+    if (phone) lines.push(`No. HP: ${phone}`);
+
+    if (detailsTouched || address || notes) {
       lines.push(`Metode: ${method}`);
       if (method === 'Delivery Order') {
         lines.push(`Area: ${area}`);
@@ -571,14 +609,32 @@
 
   document.querySelectorAll('input[name="orderMethod"]').forEach((radio) => {
     radio.addEventListener('change', () => {
+      detailsTouched = true;
       syncDeliveryFields();
       updateWaLinks();
     });
   });
 
-  [els.custName, els.custAddress, els.orderNotes, els.deliveryArea, els.payMethod].forEach((input) => {
-    input.addEventListener('input', updateWaLinks);
-    input.addEventListener('change', updateWaLinks);
+  [els.custName, els.custKos, els.custPhone].forEach((input) => {
+    input.addEventListener('input', () => {
+      saveCustomer();
+      updateWaLinks();
+    });
+    input.addEventListener('change', () => {
+      saveCustomer();
+      updateWaLinks();
+    });
+  });
+
+  [els.custAddress, els.orderNotes, els.deliveryArea, els.payMethod].forEach((input) => {
+    input.addEventListener('input', () => {
+      detailsTouched = true;
+      updateWaLinks();
+    });
+    input.addEventListener('change', () => {
+      detailsTouched = true;
+      updateWaLinks();
+    });
   });
 
   els.checkoutForm.addEventListener('submit', (e) => {
@@ -605,6 +661,7 @@
   });
 
   // Init
+  loadCustomer();
   renderTabs();
   renderMenu();
   renderCart();

@@ -447,6 +447,22 @@
       </div>
 
       <div id="cartCheckoutWrap" class="checkout-wrap" hidden>
+        <div class="customer-fields" aria-label="Data pemesan">
+          <p class="customer-fields-title">Data Pemesan</p>
+          <div class="form-group">
+            <label for="custName">Nama</label>
+            <input type="text" id="custName" placeholder="Contoh: Raka Pratama" autocomplete="name" />
+          </div>
+          <div class="form-group">
+            <label for="custKos">Nama Kos</label>
+            <input type="text" id="custKos" placeholder="Contoh: Kos Melati Kamar 12" />
+          </div>
+          <div class="form-group">
+            <label for="custPhone">Nomor HP</label>
+            <input type="tel" id="custPhone" inputmode="tel" placeholder="Contoh: 0812-3456-7890" autocomplete="tel" />
+          </div>
+        </div>
+
         <div class="summary-box">
           <div class="summary-row">
             <span>Subtotal Menu</span>
@@ -469,12 +485,8 @@
         </div>
 
         <details class="optional-details">
-          <summary>Tambahkan nama / alamat / catatan (opsional)</summary>
+          <summary>Metode pesanan, area &amp; catatan (opsional)</summary>
           <form id="checkoutForm" class="checkout-form">
-            <div class="form-group">
-              <label for="custName">Nama Pemesan</label>
-              <input type="text" id="custName" placeholder="Contoh: Raka Pratama" autocomplete="name" />
-            </div>
 
             <div class="form-group">
               <label>Metode Pesanan</label>

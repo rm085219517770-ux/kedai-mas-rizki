@@ -1645,6 +1645,25 @@ button, input, select, textarea {
   gap: 12px;
 }
 
+.customer-fields {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--cream);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.customer-fields-title {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--green-800);
+}
+
 .form-group {
   display: flex;
   flex-direction: column;
@@ -1658,6 +1677,7 @@ button, input, select, textarea {
 }
 
 .form-group input[type="text"],
+.form-group input[type="tel"],
 .form-group select,
 .form-group textarea {
   width: 100%;
